@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine</title>
+  <style>
+    :root{
+      --ink:#090910;
+      --white:#fff;
+      --gum:#ff4bd6;
+      --gum2:#ff77e6;
+      --hot:#ff2a4b;
+      --mint:#17ffd2;
+
+      --btnW: 220px;
+      --btnH: 68px;
+      --gap: 20px;
+      --radius: 18px;
+      --stroke: 4px;
+      --drop: 0 16px 0 rgba(9,9,16,.95);
+
+      --cardStroke: 5px;
+    }
+
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--ink);
+      overflow:hidden;
+      background:
+        radial-gradient(900px 560px at 15% 18%, rgba(255,75,214,.32), transparent 64%),
+        radial-gradient(820px 540px at 88% 22%, rgba(255,42,75,.24), transparent 62%),
+        radial-gradient(900px 640px at 50% 105%, rgba(0,0,0,.08), transparent 55%),
+        linear-gradient(180deg, #fff, #fff);
+    }
+
+    /* graffiti vibe: stickers/splats/doodles */
+    .graffiti{
+      position:fixed; inset:-70px;
+      pointer-events:none;
+      opacity:.98;
+      background:
+        /* splats */
+        radial-gradient(90px 70px at 12% 26%, rgba(255,75,214,.55), transparent 72%),
+        radial-gradient(120px 80px at 25% 18%, rgba(23,255,210,.22), transparent 72%),
+        radial-gradient(160px 100px at 88% 18%, rgba(255,42,75,.40), transparent 72%),
+        radial-gradient(140px 90px at 78% 32%, rgba(255,75,214,.35), transparent 72%),
+        radial-gradient(190px 120px at 54% 92%, rgba(255,75,214,.22), transparent 74%),
+
+        /* doodle strokes */
+        repeating-linear-gradient(
+          120deg,
+          rgba(9,9,16,.06) 0px,
+          rgba(9,9,16,.06) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        repeating-linear-gradient(
+          25deg,
+          rgba(255,75,214,.14) 0px,
+          rgba(255,75,214,.14) 1px,
+          transparent 1px,
+          transparent 16px
+        );
+      filter:saturate(1.2) contrast(1.05);
+      mask-image: radial-gradient(circle at 50% 35%, black 46%, transparent 80%);
+    }
+
+    .wrap{
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      width:min(980px, 92vw);
+      border-radius: 32px;
+      background: rgba(255,255,255,.80);
+      border: var(--cardStroke) solid rgba(9,9,16,.95);
+      box-shadow:
+        0 28px 0 rgba(9,9,16,.95),
+        0 36px 90px rgba(0,0,0,.18);
+      padding: 46px 46px 42px;
+      position:relative;
+    }
+
+    /* bubble-gum title styling (no external font needed) */
+    h1{
+      margin:0 0 32px;
+      font-size: clamp(30px, 4.8vw, 58px);
+      line-height: 1.01;
+      letter-spacing: -0.03em;
+      font-weight: 950;
+    }
+    .gumText{
+      color: var(--gum);
+      text-shadow:
+        0 4px 0 rgba(9,9,16,.95),
+        2px 6px 0 rgba(9,9,16,.95),
+        0 0 26px rgba(255,75,214,.28);
+    }
+
+    .btnGrid{
+      display:grid;
+      grid-template-columns: repeat(3, var(--btnW));
+      gap: var(--gap);
+      justify-content:center;
+      align-items:center;
+      padding-top: 8px;
+    }
+    @media (max-width: 760px){
+      body{ overflow:auto; }
+      .btnGrid{ grid-template-columns: 1fr; justify-items:center; }
+    }
+
+    .btn{
+      width: var(--btnW);
+      height: var(--btnH);
+      border-radius: var(--radius);
+      border: var(--stroke) solid rgba(9,9,16,.95);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 950;
+      letter-spacing: .03em;
+      font-size: 14px;
+      cursor:pointer;
+      user-select:none;
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+      box-shadow: var(--drop);
+      transform: translateY(0);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    .btn:hover{
+      transform: translateY(-3px);
+      box-shadow: 0 20px 0 rgba(9,9,16,.95);
+    }
+
+    /* YES */
+    .btn.yes{
+      color:#fff;
+      background:
+        radial-gradient(140px 70px at 28% 35%, rgba(255,255,255,.35), transparent 70%),
+        linear-gradient(90deg, var(--gum), var(--hot));
+    }
+    .btn.yes.beat{ animation: beat .78s infinite; }
+    @keyframes beat{
+      0%,100%{ transform: translateY(-3px) scale(1); }
+      35%{ transform: translateY(-3px) scale(1.07); }
+      70%{ transform: translateY(-3px) scale(1.02); }
+    }
+
+    /* placeholder NO in grid (keeps spacing). We hide it but it still takes space. */
+    #noPlaceholder{
+      visibility:hidden; /* still occupies space -> even spacing */
+      pointer-events:none;
+    }
+
+    /* floating NO clone */
+    .noFloat{
+      position:fixed;
+      left:50%;
+      top:50%;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      visibility: visible;
+      opacity: 1;
+      background:
+        radial-gradient(140px 70px at 25% 35%, rgba(255,75,214,.18), transparent 70%),
+        linear-gradient(180deg, #fff, #fff);
+      transition:
+        left 1.15s cubic-bezier(.18,.85,.18,1),
+        top  1.15s cubic-bezier(.18,.85,.18,1),
+        transform .16s ease,
+        box-shadow .16s ease,
+        filter .16s ease;
+    }
+
+    /* MAYBE face */
+    .btn .label{ position:relative; z-index:3; }
+    .btn.maybe:hover .label{ opacity:0; }
+
+    .btn.maybe::before,
+    .btn.maybe::after{
+      content:"";
+      position:absolute; inset:0;
+      opacity:0;
+      transition: opacity .16s ease, transform .16s ease, filter .16s ease;
+      pointer-events:none;
+    }
+
+    /* More photorealistic angry base: pores + redness + specular + shadow */
+    .btn.maybe::before{
+      background:
+        /* pores/noise specks */
+        radial-gradient(2px 2px at 18% 42%, rgba(0,0,0,.11), transparent 60%),
+        radial-gradient(2px 2px at 26% 58%, rgba(0,0,0,.11), transparent 60%),
+        radial-gradient(2px 2px at 42% 48%, rgba(0,0,0,.10), transparent 60%),
+        radial-gradient(2px 2px at 64% 46%, rgba(0,0,0,.11), transparent 60%),
+        radial-gradient(2px 2px at 78% 62%, rgba(0,0,0,.10), transparent 60%),
+
+        /* intense angry flush */
+        radial-gradient(140px 90px at 26% 60%, rgba(255,42,75,.34), transparent 72%),
+        radial-gradient(150px 95px at 74% 60%, rgba(255,42,75,.34), transparent 72%),
+
+        /* specular highlight */
+        radial-gradient(140px 90px at 30% 30%, rgba(255,255,255,.58), transparent 70%),
+
+        /* contour shadows */
+        radial-gradient(260px 170px at 58% 86%, rgba(0,0,0,.22), transparent 72%),
+        radial-gradient(260px 180px at 45% 60%, #ffd0c5, #ef9a92 58%, #d85c59 100%);
+      filter: saturate(1.12) contrast(1.10);
+    }
+
+    /* Angrier features: sharp brows, tighter eyes, deeper mouth */
+    .btn.maybe::after{
+      background:
+        /* brows */
+        radial-gradient(42px 14px at 34% 28%, rgba(9,9,16,.92), transparent 70%),
+        radial-gradient(42px 14px at 66% 28%, rgba(9,9,16,.92), transparent 70%),
+
+        /* brow crease */
+        radial-gradient(110px 40px at 50% 32%, rgba(0,0,0,.22), transparent 74%),
+
+        /* eye whites */
+        radial-gradient(24px 16px at 36% 42%, rgba(255,255,255,.98), transparent 72%),
+        radial-gradient(24px 16px at 64% 42%, rgba(255,255,255,.98), transparent 72%),
+
+        /* pupils */
+        radial-gradient(9px 9px at 36% 42%, rgba(9,9,16,.96), transparent 72%),
+        radial-gradient(9px 9px at 64% 42%, rgba(9,9,16,.96), transparent 72%),
+
+        /* under-eye shadows */
+        radial-gradient(42px 14px at 36% 49%, rgba(0,0,0,.22), transparent 72%),
+        radial-gradient(42px 14px at 64% 49%, rgba(0,0,0,.22), transparent 72%),
+
+        /* nose shadow */
+        radial-gradient(90px 50px at 52% 56%, rgba(0,0,0,.18), transparent 74%),
+
+        /* mouth cavity */
+        radial-gradient(78px 36px at 50% 73%, rgba(9,9,16,.95), transparent 72%),
+
+        /* teeth highlight */
+        radial-gradient(70px 20px at 50% 70%, rgba(255,255,255,.75), transparent 72%),
+
+        /* lip/redness */
+        radial-gradient(96px 34px at 50% 78%, rgba(255,42,75,.38), transparent 72%);
+      transform: translateY(2px);
+      filter: contrast(1.12);
+    }
+
+    .btn.maybe:hover{
+      background: transparent;
+      transform: translateY(-3px) scale(1.02);
+      filter: saturate(1.05);
+    }
+    .btn.maybe:hover::before{ opacity:1; }
+    .btn.maybe:hover::after{ opacity:1; transform: translateY(0px); }
+
+    .btn.maybe.scream{
+      transform: translateY(-3px) scale(1.26);
+      animation: shake .085s infinite;
+      box-shadow: 0 22px 0 rgba(9,9,16,.95);
+    }
+    .btn.maybe.scream::before,
+    .btn.maybe.scream::after{ opacity:1; }
+
+    @keyframes shake{
+      0%{ transform: translateY(-3px) scale(1.26) translateX(0); }
+      50%{ transform: translateY(-3px) scale(1.26) translateX(-2px); }
+      100%{ transform: translateY(-3px) scale(1.26) translateX(2px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="graffiti"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <h1>Hello <span class="gumText">Titling</span>, will you be my valentine?</h1>
+
+      <div class="btnGrid" id="grid">
+        <button class="btn yes" id="yesBtn"><span class="label">YES</span></button>
+
+        <!-- placeholder NO keeps spacing (hidden) -->
+        <button class="btn" id="noPlaceholder" aria-hidden="true" tabindex="-1">
+          <span class="label">NO</span>
+        </button>
+
+        <button class="btn maybe" id="maybeBtn"><span class="label">MAYBE</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noPlaceholder = document.getElementById('noPlaceholder');
+    const maybeBtn = document.getElementById('maybeBtn');
+
+    // YES heartbeat + navigate
+    yesBtn.addEventListener('mouseenter', () => yesBtn.classList.add('beat'));
+    yesBtn.addEventListener('mouseleave', () => yesBtn.classList.remove('beat'));
+    yesBtn.addEventListener('click', () => window.location.href = "yes.html");
+
+    // Create floating NO clone that can move globally without breaking grid spacing
+    const noFloat = noPlaceholder.cloneNode(true);
+    noFloat.id = "noFloat";
+    noFloat.className = "btn noFloat";
+    noFloat.style.visibility = "visible";
+    noFloat.style.pointerEvents = "auto";
+    noFloat.setAttribute("aria-label", "NO");
+    document.body.appendChild(noFloat);
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function placeNoAtPlaceholder(){
+      const r = noPlaceholder.getBoundingClientRect();
+      const x = r.left + r.width/2;
+      const y = r.top + r.height/2;
+      noFloat.style.left = x + "px";
+      noFloat.style.top  = y + "px";
+      noFloat.style.transform = "translate(-50%, -50%)";
+      clampNoInsideViewport();
+    }
+
+    function clampNoInsideViewport(){
+      const rect = noFloat.getBoundingClientRect();
+      const pad = 18;
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top  + rect.height/2;
+
+      const minX = pad + rect.width/2;
+      const maxX = window.innerWidth  - pad - rect.width/2;
+      const minY = pad + rect.height/2;
+      const maxY = window.innerHeight - pad - rect.height/2;
+
+      noFloat.style.left = clamp(cx, minX, maxX) + "px";
+      noFloat.style.top  = clamp(cy, minY, maxY) + "px";
+      noFloat.style.transform = "translate(-50%, -50%)";
+    }
+
+    requestAnimationFrame(placeNoAtPlaceholder);
+    window.addEventListener("resize", () => requestAnimationFrame(placeNoAtPlaceholder));
+
+    // Slower evasion + always stays visible
+    let last = {x:0,y:0};
+    let raf = false;
+
+    function moveNoAwayFrom(x, y){
+      const rect = noFloat.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top  + rect.height/2;
+
+      let dx = cx - x;
+      let dy = cy - y;
+
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      dx /= dist; dy /= dist;
+
+      // gentle movement
+      const strength = clamp(900 / dist, 6, 14);
+      const step = 10;
+
+      const nextX = cx + dx * strength * step;
+      const nextY = cy + dy * strength * step;
+
+      const pad = 18;
+      const minX = pad + rect.width/2;
+      const maxX = window.innerWidth  - pad - rect.width/2;
+      const minY = pad + rect.height/2;
+      const maxY = window.innerHeight - pad - rect.height/2;
+
+      noFloat.style.left = clamp(nextX, minX, maxX) + "px";
+      noFloat.style.top  = clamp(nextY, minY, maxY) + "px";
+      noFloat.style.transform = "translate(-50%, -50%)";
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      last.x = e.clientX; last.y = e.clientY;
+      if (raf) return;
+      raf = true;
+
+      requestAnimationFrame(() => {
+        raf = false;
+        const rect = noFloat.getBoundingClientRect();
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top  + rect.height/2;
+        const d = Math.hypot(cx - last.x, cy - last.y);
+        if (d < 165) moveNoAwayFrom(last.x, last.y);
+      });
+    });
+
+    noFloat.addEventListener("mouseenter", (e) => moveNoAwayFrom(e.clientX, e.clientY));
+    noFloat.addEventListener("click", (e) => moveNoAwayFrom(e.clientX, e.clientY));
+
+    // MAYBE scream audio
+    let audioCtx;
+    function scream(){
+      audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const dur = 0.55;
+
+      const bufferSize = Math.floor(audioCtx.sampleRate * dur);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i=0;i<bufferSize;i++){
+        const env = 1 - i/bufferSize;
+        data[i] = (Math.random()*2 - 1) * env;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+
+      const band = audioCtx.createBiquadFilter();
+      band.type = "bandpass";
+      band.frequency.setValueAtTime(550, now);
+      band.frequency.exponentialRampToValueAtTime(3000, now + dur);
+      band.Q.setValueAtTime(11, now);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.34, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(band).connect(gain).connect(audioCtx.destination);
+      src.start(now);
+      src.stop(now + dur);
+    }
+
+    maybeBtn.addEventListener("click", () => {
+      maybeBtn.classList.add("scream");
+      scream();
+      setTimeout(() => maybeBtn.classList.remove("scream"), 700);
+    });
+  </script>
+</body>
+</html>

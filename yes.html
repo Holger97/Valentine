@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>YES</title>
+
+<style>
+:root{
+  --ink:#090910;
+  --gum:#ff4bd6;
+  --gum2:#ff77e6;
+  --gum3:#ff2bd6;
+  --stroke: rgba(9,9,16,.95);
+  --white:#fff;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  overflow:hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  background:
+    radial-gradient(900px 560px at 15% 18%, rgba(255,75,214,.32), transparent 64%),
+    radial-gradient(820px 540px at 88% 22%, rgba(255,42,75,.20), transparent 62%),
+    repeating-linear-gradient(120deg, rgba(9,9,16,.06) 0px, rgba(9,9,16,.06) 2px, transparent 2px, transparent 22px),
+    #fff;
+}
+
+/* graffiti splats */
+.graffiti{
+  position:fixed; inset:-70px;
+  pointer-events:none;
+  opacity:.98;
+  background:
+    radial-gradient(110px 80px at 14% 26%, rgba(255,75,214,.55), transparent 72%),
+    radial-gradient(160px 100px at 86% 18%, rgba(255,42,75,.30), transparent 72%),
+    radial-gradient(130px 90px at 26% 16%, rgba(255,75,214,.26), transparent 72%);
+  mask-image: radial-gradient(circle at 50% 40%, black 52%, transparent 84%);
+}
+
+/* ===== PLAY BUTTON (toggle) ===== */
+.playBtn{
+  position:fixed;
+  top:22px;
+  left:50%;
+  transform:translateX(-50%) rotate(-2deg);
+  z-index:1000;
+
+  padding:14px 28px;
+  background:#fff;
+  border:5px solid var(--stroke);
+  border-radius:22px;
+
+  font-weight:1000;
+  font-style:italic;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--gum);
+
+  cursor:pointer;
+  box-shadow: 0 16px 0 var(--stroke), 0 24px 60px rgba(0,0,0,.18);
+  text-shadow:
+    0 3px 0 var(--stroke),
+    2px 5px 0 var(--stroke),
+    0 0 18px rgba(255,75,214,.35);
+}
+.playBtn:active{
+  transform:translateX(-50%) translateY(3px) rotate(-2deg);
+  box-shadow: 0 10px 0 var(--stroke), 0 18px 40px rgba(0,0,0,.18);
+}
+
+/* ===== STAGE ===== */
+.stage{
+  position:fixed; inset:0;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+  z-index:10;
+}
+.scene{
+  position:relative;
+  width:min(1100px, 96vw);
+  height:min(760px, 88vh);
+  display:grid;
+  place-items:center;
+  padding-top: 80px; /* leaves space visually under play button */
+}
+
+/* ===== Big happy face ===== */
+.faceWrap{
+  position:relative;
+  z-index:30;
+  pointer-events:none;
+}
+
+.face{
+  width:min(460px,70vw);
+  aspect-ratio:1;
+  border-radius:999px;
+  border:6px solid var(--stroke);
+  box-shadow:0 26px 0 var(--stroke),0 36px 90px rgba(0,0,0,.18);
+  position:relative;
+  overflow:hidden;
+
+  background:
+    radial-gradient(2px 2px at 18% 42%, rgba(0,0,0,.10), transparent 60%),
+    radial-gradient(2px 2px at 32% 58%, rgba(0,0,0,.10), transparent 60%),
+    radial-gradient(2px 2px at 66% 46%, rgba(0,0,0,.10), transparent 60%),
+    radial-gradient(2px 2px at 78% 62%, rgba(0,0,0,.10), transparent 60%),
+
+    radial-gradient(220px 150px at 28% 64%, rgba(255,75,214,.22), transparent 70%),
+    radial-gradient(220px 150px at 72% 64%, rgba(255,75,214,.20), transparent 70%),
+
+    radial-gradient(280px 220px at 30% 22%, rgba(255,255,255,.74), transparent 72%),
+    radial-gradient(180px 130px at 74% 30%, rgba(255,255,255,.35), transparent 72%),
+
+    radial-gradient(520px 360px at 65% 92%, rgba(0,0,0,.30), transparent 70%),
+    radial-gradient(380px 260px at 18% 78%, rgba(0,0,0,.18), transparent 70%),
+    radial-gradient(380px 260px at 88% 78%, rgba(0,0,0,.16), transparent 72%),
+
+    radial-gradient(560px 420px at 45% 58%, #ffd9cf, #f0a7a0 56%, #db6864 100%);
+  filter: saturate(1.10) contrast(1.12);
+}
+.face::before{
+  content:"";
+  position:absolute; inset:-2px;
+  background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(0,0,0,.26) 92%);
+  opacity:.34;
+}
+
+/* big face features */
+.beye{
+  position:absolute; top:38%;
+  width:16%; height:12%;
+  border-radius:999px;
+  background:
+    radial-gradient(18px 14px at 32% 30%, rgba(255,255,255,.95), transparent 70%),
+    radial-gradient(18px 18px at 55% 58%, rgba(9,9,16,.92), transparent 72%),
+    radial-gradient(34px 28px at 50% 55%, rgba(255,255,255,.98), transparent 72%);
+  box-shadow: 0 10px 0 rgba(9,9,16,.08) inset;
+}
+.beye.left{ left:28% }
+.beye.right{ right:28% }
+
+.bsmile{
+  position:absolute;
+  left:50%; top:62%;
+  width:46%; height:28%;
+  transform:translateX(-50%);
+  border-bottom:14px solid var(--stroke);
+  border-radius:0 0 160px 160px;
+  filter: drop-shadow(0 6px 0 rgba(255,255,255,.28));
+}
+
+/* ===== Speech bubble: anchored to big face, tail points to it, stays below play area ===== */
+.bubble{
+  position:absolute;
+  z-index:60;             /* above face + gnomes, below play button */
+  left: 62%;
+  top: -10%;
+  transform: rotate(-3deg);
+  width: min(520px, 80vw);
+
+  padding: 18px 22px;
+  background: #fff;
+  border: 6px solid var(--stroke);
+  border-radius: 26px;
+  box-shadow: 0 18px 0 var(--stroke), 0 28px 70px rgba(0,0,0,.14);
+
+  /* match index vibe: heavy italic caps */
+  font-weight:1000;
+  font-style: italic;
+  letter-spacing:.08em;
+  font-size: clamp(18px, 3vw, 34px);
+  text-transform: uppercase;
+  color: var(--gum);
+
+  text-shadow:
+    0 3px 0 var(--stroke),
+    2px 5px 0 var(--stroke),
+    0 0 22px rgba(255,75,214,.30);
+}
+
+/* tail: points to face */
+.bubble::after{
+  content:"";
+  position:absolute;
+  left: 18%;
+  bottom:-30px;
+  width: 38px; height: 38px;
+  background:#fff;
+  border-left: 6px solid var(--stroke);
+  border-bottom: 6px solid var(--stroke);
+  transform: rotate(45deg);
+}
+
+/* on small screens, keep bubble visible and away from top play button */
+@media (max-width: 720px){
+  .bubble{
+    left: 50%;
+    top: -22%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: min(520px, 92vw);
+  }
+  .bubble::after{
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+/* ===== GNOMES (with visible faces) ===== */
+.gnome{
+  position:absolute;
+  top: 54%;
+  width: 200px;
+  height: 260px;
+  transform: translateY(-50%);
+  z-index: 25;
+  pointer-events:none;
+  animation: gnomeDance 0.50s infinite alternate ease-in-out;
+}
+.gnome.left{ left: 5%; animation-delay: 0s; }
+.gnome.right{ right: 5%; animation-delay: .25s; }
+
+@keyframes gnomeDance{
+  0%{ transform: translateY(-50%) rotate(-9deg) translateX(0); }
+  100%{ transform: translateY(-56%) rotate(9deg) translateX(8px); }
+}
+
+/* gnome hat */
+.gnome .hat{
+  position:absolute;
+  left:50%; top:0;
+  width: 170px; height: 125px;
+  transform: translateX(-50%) rotate(-9deg);
+  border-radius: 110px 110px 70px 70px;
+  border: 5px solid var(--stroke);
+  box-shadow: 0 16px 0 var(--stroke);
+  background:
+    radial-gradient(90px 60px at 30% 25%, rgba(255,255,255,.35), transparent 70%),
+    linear-gradient(90deg, var(--gum2), var(--gum));
+  z-index: 1;
+}
+.gnome.right .hat{ transform: translateX(-50%) rotate(9deg); }
+
+/* gnome face/head */
+.gnome .head{
+  position:absolute;
+  left:50%; top:78px;
+  width: 155px; height: 155px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  border: 5px solid var(--stroke);
+  box-shadow: 0 18px 0 var(--stroke), 0 24px 60px rgba(0,0,0,.12);
+  background:
+    radial-gradient(2px 2px at 18% 42%, rgba(0,0,0,.10), transparent 60%),
+    radial-gradient(2px 2px at 68% 55%, rgba(0,0,0,.10), transparent 60%),
+
+    radial-gradient(100px 78px at 30% 28%, rgba(255,255,255,.70), transparent 72%),
+    radial-gradient(160px 120px at 70% 88%, rgba(0,0,0,.26), transparent 72%),
+
+    radial-gradient(170px 150px at 45% 58%, #ffd9cf, #f0a7a0 60%, #d76561 100%);
+  filter: saturate(1.10) contrast(1.14);
+  z-index: 3; /* above beard */
+}
+
+/* gnome eyes + mouth (VERY visible) */
+.gnome .eye{
+  position:absolute;
+  top: 62px;
+  width: 30px; height: 22px;
+  border-radius: 999px;
+  background:
+    radial-gradient(10px 8px at 30% 30%, rgba(255,255,255,.98), transparent 70%),
+    radial-gradient(9px 9px at 56% 60%, rgba(9,9,16,.96), transparent 72%),
+    radial-gradient(18px 14px at 50% 55%, rgba(255,255,255,.98), transparent 72%);
+  box-shadow: 0 6px 0 rgba(9,9,16,.10) inset;
+  z-index: 6;
+}
+.gnome .eye.left{ left: 42px; }
+.gnome .eye.right{ right: 42px; }
+
+.gnome .mouth{
+  position:absolute;
+  left:50%; top: 114px;
+  width: 66px; height: 40px;
+  transform: translateX(-50%);
+  border-bottom: 10px solid var(--stroke);
+  border-radius: 0 0 70px 70px;
+  z-index: 6;
+  filter: drop-shadow(0 5px 0 rgba(255,255,255,.25));
+}
+
+.gnome .nose{
+  position:absolute;
+  left:50%; top: 92px;
+  width: 44px; height: 34px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background:
+    radial-gradient(24px 18px at 35% 30%, rgba(255,255,255,.70), transparent 70%),
+    radial-gradient(54px 40px at 60% 80%, rgba(0,0,0,.18), transparent 72%),
+    radial-gradient(80px 60px at 45% 55%, #ffcfc3, #e48a84 75%, #d76561 100%);
+  border: 3px solid rgba(9,9,16,.25);
+  z-index: 6;
+}
+
+/* beard BELOW face features */
+.gnome .beard{
+  position:absolute;
+  left:50%; top: 118px;
+  width: 170px; height: 130px;
+  transform: translateX(-50%);
+  border-radius: 50px 50px 90px 90px;
+  background:
+    radial-gradient(100px 70px at 30% 25%, rgba(255,255,255,.86), transparent 70%),
+    radial-gradient(160px 120px at 60% 88%, rgba(0,0,0,.18), transparent 72%),
+    linear-gradient(180deg, #ffffff, #f0f0f5);
+  border: 5px solid var(--stroke);
+  box-shadow: 0 18px 0 var(--stroke);
+  z-index: 2;
+}
+
+/* ===== HEARTS (pink) ===== */
+.heart{
+  position:fixed;
+  left:0; top:0;
+  font-size:28px;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  filter:
+    drop-shadow(0 10px 0 var(--stroke))
+    drop-shadow(0 18px 22px rgba(255,75,214,.22));
+  z-index: 12; /* behind characters */
+}
+@keyframes floatUp{
+  0%{opacity:0; transform:translate(-50%,-50%) scale(.85)}
+  15%{opacity:1}
+  100%{opacity:0; transform:translate(-50%,-50%) translateY(-280px) scale(1.45)}
+}
+</style>
+</head>
+
+<body>
+<div class="graffiti"></div>
+
+<button class="playBtn" id="playBtn">PLAY</button>
+
+<div class="stage">
+  <div class="scene">
+
+    <div class="gnome left">
+      <div class="hat"></div>
+      <div class="head">
+        <div class="eye left"></div><div class="eye right"></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+      </div>
+      <div class="beard"></div>
+    </div>
+
+    <div class="faceWrap" id="faceWrap">
+      <div class="bubble" id="bubble">I LOVE YOU MY GURL</div>
+
+      <div class="face" id="face">
+        <div class="beye left"></div>
+        <div class="beye right"></div>
+        <div class="bsmile"></div>
+      </div>
+    </div>
+
+    <div class="gnome right">
+      <div class="hat"></div>
+      <div class="head">
+        <div class="eye left"></div><div class="eye right"></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+      </div>
+      <div class="beard"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ======================
+   PINK HEARTS
+====================== */
+const HEARTS=["❤","♥"];
+const PINKS=["#ff4bd6","#ff77e6","#ff2bd6","#ff5fe1"];
+function rand(min,max){return Math.random()*(max-min)+min;}
+
+function spawnHeart(x,y){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.textContent=HEARTS[Math.random()>0.5?0:1];
+  h.style.color=PINKS[(Math.random()*PINKS.length)|0];
+  h.style.fontSize=rand(18,70)+"px";
+  h.style.left=x+"px";
+  h.style.top=y+"px";
+  h.style.animation="floatUp "+rand(850,1450)+"ms ease-out forwards";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1700);
+}
+
+setInterval(()=>{
+  spawnHeart(rand(innerWidth*0.18, innerWidth*0.82), rand(innerHeight*0.42, innerHeight*0.78));
+},140);
+
+/* ======================
+   PLAY TOGGLE: faster + more bass
+====================== */
+let ctx = null;
+let scheduler = null;
+let master = null;
+let delay = null;
+
+const playBtn = document.getElementById("playBtn");
+
+function startMusic(){
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  master = ctx.createGain();
+  master.gain.value = 0.95;
+  master.connect(ctx.destination);
+
+  // small delay for club vibe
+  delay = ctx.createDelay(0.35);
+  delay.delayTime.value = 0.16;
+  const fb = ctx.createGain();
+  fb.gain.value = 0.22;
+  delay.connect(fb).connect(delay);
+
+  const wet = ctx.createGain();
+  wet.gain.value = 0.16;
+  delay.connect(wet).connect(master);
+
+  function env(g, t, a, d, peak, end){
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(end, t + a + d);
+  }
+
+  // Kick (stronger)
+  function kick(t){
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(155, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    env(g, t, 0.004, 0.15, 1.15, 0.0001);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + 0.17);
+  }
+
+  // Hat
+  function hat(t, amp=0.16){
+    const len = Math.floor(ctx.sampleRate * 0.03);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 6500;
+
+    const g = ctx.createGain();
+    g.gain.value = amp;
+
+    src.connect(hp).connect(g).connect(master);
+    src.start(t);
+  }
+
+  // Bass (more bass + added sub sine)
+  function bass(t, f){
+    // main saw
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(f, t);
+    env(g, t, 0.004, 0.20, 0.34, 0.0001);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(240, t);
+    lp.frequency.exponentialRampToValueAtTime(120, t + 0.22);
+
+    o.connect(lp).connect(g).connect(master);
+
+    // sub
+    const sub = ctx.createOscillator();
+    const subG = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(f/2, t);
+    env(subG, t, 0.004, 0.22, 0.22, 0.0001);
+    sub.connect(subG).connect(master);
+
+    o.start(t); o.stop(t + 0.26);
+    sub.start(t); sub.stop(t + 0.26);
+  }
+
+  // Lead (slightly louder)
+  function lead(t, f){
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "square";
+    o.frequency.setValueAtTime(f, t);
+    env(g, t, 0.004, 0.18, 0.16, 0.0001);
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1600, t);
+    bp.Q.value = 8;
+
+    o.connect(bp).connect(g);
+    g.connect(master);
+    g.connect(delay);
+
+    o.start(t); o.stop(t + 0.22);
+  }
+
+  // A minor pentatonic-ish
+  const A3 = 220;
+  const note = (semi) => A3 * Math.pow(2, semi/12);
+
+  // Faster BPM
+  const bpm = 148;
+  const stepDur = 60 / bpm / 4; // 16th
+  let step = 0;
+
+  const melody = [0,3,5,7, 10,7,5,3, 0,3,5,7, 5,3,0,3];
+  const bassPat = [-24,-24,-24,-24, -24,-24,-21,-21, -24,-24,-24,-24, -24,-21,-21,-24];
+
+  scheduler = setInterval(() => {
+    const t = ctx.currentTime + 0.02;
+
+    if (step % 4 === 0) kick(t);               // 4-on-floor
+    hat(t, step % 2 === 0 ? 0.16 : 0.10);      // hats
+
+    if (step % 2 === 1) bass(t, note(bassPat[step]));     // bass offbeats
+    if (step % 2 === 0) lead(t, note(melody[step]) * 2);  // melody 8ths
+
+    step = (step + 1) & 15;
+  }, stepDur * 1000);
+}
+
+async function stopMusic(){
+  if (!ctx) return;
+
+  // fade out
+  const now = ctx.currentTime;
+  try{
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+  }catch{}
+
+  if (scheduler) clearInterval(scheduler);
+  scheduler = null;
+
+  // let fade complete then close
+  await new Promise(r => setTimeout(r, 220));
+  try{ await ctx.close(); }catch{}
+  ctx = null;
+  master = null;
+  delay = null;
+}
+
+playBtn.addEventListener("click", async () => {
+  if (!ctx){
+    startMusic();
+    playBtn.textContent = "STOP";
+  } else {
+    await stopMusic();
+    playBtn.textContent = "PLAY";
+  }
+});
+</script>
+</body>
+</html>
